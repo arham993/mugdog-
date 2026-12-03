@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { collections, money, discount, thumb, STORE } from '../store.js'
+import { collections, money, discount, thumb } from '../store.js'
 import { useStoreData } from '../store-context.jsx'
 import { useCart } from '../cart.jsx'
 import ProductCard from '../components/ProductCard.jsx'
@@ -14,7 +14,6 @@ export default function Product() {
   const col = p.type === 'Tote Bags' ? 'tote-bags' : p.type === 'Beer Mugs' ? 'beer-mugs' : p.type === 'combo' ? 'combos' : 'mugs'
   const related = products.filter(x => x.type === p.type && x.h !== p.h && !x.sold).slice(0, 4)
   const lines = p.d.split('\n').filter(Boolean)
-  const wa = `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent('Hi! I want to customise: ' + p.t)}`
   return (<div className="wrap">
     <div className="crumbs"><Link to="/">Home</Link> / <Link to={'/collections/' + col}>{collections[col].title}</Link> / {p.t}</div>
     <div className="pdp">
@@ -29,7 +28,7 @@ export default function Product() {
         <div className="buy">
           <div className="r"><div className="qty"><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button><span>{qty}</span><button onClick={() => setQty(qty + 1)}>+</button></div>
             <button className="btn block" disabled={p.sold} onClick={() => add(p.h, vname, qty)}>{p.sold ? 'Sold out' : 'Add to cart'}</button></div>
-          <a className="btn outline block" href={wa} target="_blank" rel="noreferrer">Customise on WhatsApp</a>
+          <button className="btn outline block" disabled={p.sold} onClick={() => add(p.h, vname, qty)}>Buy Now</button>
         </div>
         <div className="acc">
           <details open><summary>Description</summary>{lines.map((l, n) => <p key={n}>{l}</p>)}</details>
