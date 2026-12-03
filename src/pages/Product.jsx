@@ -1,0 +1,43 @@
+import React, { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { collections, money, discount, thumb, STORE } from '../store.js'
+import { useStoreData } from '../store-context.jsx'
+import { useCart } from '../cart.jsx'
+import ProductCard from '../components/ProductCard.jsx'
+export default function Product() {
+  const { handle } = useParams(); const { products, byHandle } = useStoreData(); const p = byHandle[handle]; const { add } = useCart()
+  const [img, setImg] = useState(0); const [vi, setVi] = useState(0); const [qty, setQty] = useState(1)
+  useEffect(() => { setImg(0); setVi(0); setQty(1); window.scrollTo(0, 0) }, [handle])
+  if (!p) return <div className="wrap empty">Product not found. <Link className="link-u" to="/collections/all">Shop all</Link></div>
+  const v = p.v[vi]; const price = v?.price ?? p.price; const compare = v?.compare ?? p.compare
+  const vname = v?.name || 'Default Title'
+  const col = p.type === 'Tote Bags' ? 'tote-bags' : p.type === 'Beer Mugs' ? 'beer-mugs' : p.type === 'combo' ? 'combos' : 'mugs'
+  const related = products.filter(x => x.type === p.type && x.h !== p.h && !x.sold).slice(0, 4)
+  const lines = p.d.split('\n').filter(Boolean)
+  const wa = `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent('Hi! I want to customise: ' + p.t)}`
+  return (<div className="wrap">
+    <div className="crumbs"><Link to="/">Home</Link> / <Link to={'/collections/' + col}>{collections[col].title}</Link> / {p.t}</div>
+    <div className="pdp">
+      <div className="gallery"><div className="main"><img src={thumb(p.img[img], 1000)} alt={p.t} /></div>
+        {p.img.length > 1 && <div className="thumbs">{p.img.map((u, n) => <button key={u} className={n === img ? 'on' : ''} onClick={() => setImg(n)}><img src={thumb(u, 160)} alt="" /></button>)}</div>}</div>
+      <div>
+        <div className="p-price">{money(price)}{compare > price && <><s>{money(compare)}</s><small>Save {discount({ price, compare })}%</small></>}</div>
+        <h1>{p.t}</h1>
+        <div style={{ color: 'var(--accent)', letterSpacing: 2 }}>★★★★★</div>
+        {p.mat && <p style={{ marginTop: 14 }}>Material: {p.mat}</p>}
+        {p.v.length > 0 && <div className="opts">{p.v.map((x, n) => <button key={x.name} className={n === vi ? 'on' : ''} onClick={() => setVi(n)}>{x.name}</button>)}</div>}
+        <div className="buy">
+          <div className="r"><div className="qty"><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button><span>{qty}</span><button onClick={() => setQty(qty + 1)}>+</button></div>
+            <button className="btn block" disabled={p.sold} onClick={() => add(p.h, vname, qty)}>{p.sold ? 'Sold out' : 'Add to cart'}</button></div>
+          <a className="btn outline block" href={wa} target="_blank" rel="noreferrer">Customise on WhatsApp</a>
+        </div>
+        <div className="acc">
+          <details open><summary>Description</summary>{lines.map((l, n) => <p key={n}>{l}</p>)}</details>
+          <details><summary>Shipping & delivery</summary><p>Same-day delivery available in Jaipur. Pan-India shipping in 4–7 business days.</p></details>
+          <details><summary>Care instructions</summary><p>Hand wash recommended for the longest-lasting print. Not recommended for harsh scrubbing.</p></details>
+        </div>
+      </div>
+    </div>
+    <section className="section"><div className="sec-head"><h2>You may also like</h2></div><div className="grid">{related.map(r => <ProductCard key={r.h} p={r} />)}</div></section>
+  </div>)
+}

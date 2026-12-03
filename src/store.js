@@ -1,0 +1,36 @@
+// ---- Store config: edit freely ------------------------------------------
+export const STORE = {
+  name: 'Mugdog', phone: '+91 86191 35204', whatsapp: '918619135204', email: 'mugdogstore@gmail.com',
+  address: 'Jaipur, Rajasthan, India', currency: '₹',
+  announcement: 'Are you in Jaipur? Same-day delivery available · Customised orders on WhatsApp +91 86191 35204',
+}
+const has = (p, ...words) => { const s = (p.tags.join(' ') + ' ' + p.t).toLowerCase(); return words.some(w => s.includes(w)) }
+// Collections are derived from the CSV's Type / Tags / price
+export const collections = {
+  'all':          { title: 'Shop All', test: () => true },
+  'best-sellers': { title: 'Best Sellers', test: p => p.compare && p.price <= 350 && !p.sold },
+  'mugs':         { title: 'Coffee Mugs', test: p => p.type === 'Mugs' },
+  'beer-mugs':    { title: 'Beer Mugs', test: p => p.type === 'Beer Mugs' },
+  'tote-bags':    { title: 'Tote Bags', test: p => p.type === 'Tote Bags' },
+  'combos':       { title: 'Combo Sets', test: p => p.type === 'combo' },
+  'bar-set':      { title: 'Bar Set', test: p => p.type === 'Bar Set' },
+  'couple':       { title: 'Couple', test: p => has(p, 'couple') },
+  'rakhi':        { title: 'Rakhi Special', test: p => has(p, 'rakhi') },
+  'fathers-day':  { title: "Father's Day", test: p => has(p, "father's day") },
+  'mothers-day':  { title: "Mother's Day", test: p => has(p, "mother's day", 'mother’s day') },
+  'eid':          { title: 'Eid', test: p => has(p, 'eid') },
+  'diwali':       { title: 'Diwali', test: p => has(p, 'diwali') },
+  'religious':    { title: 'Religious', test: p => has(p, 'religious') },
+  'personalized': { title: 'Personalized', test: p => has(p, 'custom', 'personali') },
+  'birthday':     { title: 'Birthday', test: p => has(p, 'birthday') },
+  'friendship':   { title: 'Friendship', test: p => has(p, 'friend', 'bestie') },
+  'corporate':    { title: 'Corporate', test: p => has(p, 'corporate') },
+  'under-299':    { title: 'Gifts Under ₹299', test: p => p.price <= 299 },
+  'under-499':    { title: 'Gifts Under ₹499', test: p => p.price <= 499 },
+}
+export const inCollection = (products, slug) => products.filter((collections[slug] || collections.all).test)
+export const coverOf = (products, slug) => (inCollection(products, slug).find(p => !p.sold) || inCollection(products, slug)[0])?.img[0]
+export const money = n => STORE.currency + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 })
+export const discount = p => p.compare ? Math.round((1 - p.price / p.compare) * 100) : 0
+export const thumb = (u, w = 600) => u ? u + (u.includes('?') ? '&' : '?') + 'width=' + w : u
+export const search = (products, q) => { const k = q.toLowerCase().split(/\s+/).filter(Boolean); return products.filter(p => { const s = (p.t + ' ' + p.tags.join(' ')).toLowerCase(); return k.every(w => s.includes(w)) }) }
