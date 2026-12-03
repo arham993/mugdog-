@@ -11,8 +11,19 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     let active = true
+    const domain = import.meta.env.VITE_SHOPIFY_STORE_DOMAIN?.trim()
+    const token = import.meta.env.VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN?.trim()
+
     setLoading(true)
     setError('')
+    if (!domain && !token) {
+      import('./data/products.json')
+        .then(({ default: items }) => { if (active) setProducts(items) })
+        .catch(reason => { if (active) setError(reason.message || 'Unable to load the bundled preview catalog.') })
+        .finally(() => { if (active) setLoading(false) })
+      return () => { active = false }
+    }
+
     fetchShopifyProducts()
       .then(items => { if (active) setProducts(items) })
       .catch(reason => { if (active) setError(reason.message || 'Unable to load Shopify products.') })
