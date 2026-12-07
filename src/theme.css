@@ -51,8 +51,8 @@ h1,h2,h3{font-weight:400;letter-spacing:-.01em}
 .car-wrap{position:relative}
 .car{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}
 .car::-webkit-scrollbar{display:none}
-.car>*{scroll-snap-align:start;flex:0 0 calc((100% - 60px)/4)}
-.car.cats>*{flex:0 0 calc((100% - 100px)/6)}
+.car>*{scroll-snap-align:start;flex:0 0 22%}
+.car.cats>*{flex:0 0 14%}
 .car-ctl{display:flex;justify-content:center;gap:14px;margin-top:20px;align-items:center}
 .car-ctl button{width:34px;height:34px;border-radius:50%;font-size:18px;color:var(--muted)} .car-ctl button:hover{background:var(--soft);color:var(--text)}
 .car-ctl .bar{width:26px;height:6px;border-radius:9px;background:var(--text)}
@@ -131,7 +131,7 @@ select,.field{font:inherit;font-size:15px;border:1px solid var(--line);border-ra
 .prose{max-width:760px;padding:30px 0 20px;line-height:1.75;font-size:17px;color:#333}.prose h1{font-size:44px;color:var(--text);margin-bottom:18px}
 .empty{padding:80px 0;text-align:center;color:var(--muted)}
 @media(max-width:900px){
- .grid{grid-template-columns:repeat(2,1fr)} .car>*{flex-basis:calc((100% - 20px)/2)} .car.cats>*{flex-basis:calc((100% - 40px)/3)}
+ .grid{grid-template-columns:repeat(2,1fr)} .car>*{flex-basis:43%} .car.cats>*{flex-basis:28%}
  .hero .inner,.pdp,.tiles,.promise{grid-template-columns:1fr} .hero .slide{min-height:0;padding:40px 0}
  .circles{grid-template-columns:repeat(3,1fr)} .fgrid{grid-template-columns:1fr 1fr}
  .header .top{height:64px;gap:12px}.searchbox,.nav{display:none}.header.open .nav{display:flex;flex-direction:column;align-items:flex-start;height:auto;padding:16px 0;gap:14px}
@@ -159,8 +159,8 @@ select,.field{font:inherit;font-size:15px;border:1px solid var(--line);border-ra
  .hero h1{font-size:clamp(42px,12vw,58px);margin-bottom:22px}
  .hero .art img{width:min(300px,78vw)}
  .car{gap:12px}
- .car>*{flex-basis:calc((100% - 12px)/2)}
- .car.cats>*{flex-basis:calc((100% - 24px)/3)}
+ .car>*{flex-basis:42%}
+ .car.cats>*{flex-basis:28%}
  .cat{font-size:13px;padding:12px 8px}
  .cat img{width:72px;height:72px;margin-bottom:10px}
  .grid{gap:10px}
