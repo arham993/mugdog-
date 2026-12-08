@@ -1,91 +1,57 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router-dom'
 import Carousel from '../components/Carousel.jsx'
 import ProductCard from '../components/ProductCard.jsx'
-import { collections, inCollection, coverOf, thumb, STORE } from '../store.js'
+import { collections, inCollection, coverOf, thumb } from '../store.js'
 import { useStoreData } from '../store-context.jsx'
 
-const slides = [
-  { t: ['Mugs.', 'Made for.', 'You.'], to: 'mugs', bg: 'var(--sage)' },
-  { t: ['Christmas.', 'Gifted.', 'Personal.'], to: 'personalized', bg: 'var(--blush)' },
-  { t: ['Beer.', 'Mugs.', 'Cheers.'], to: 'beer-mugs', bg: 'var(--sand)' },
-]
-const cats = ['mugs', 'beer-mugs', 'tote-bags', 'combos', 'bar-set', 'couple', 'rakhi', 'fathers-day', 'mothers-day', 'eid', 'religious', 'personalized']
-const occ = [['birthday', 'Cake, candles & a perfect mug'], ['couple', 'Matching sets for two'], ['friendship', 'For the one who gets you'], ['corporate', 'Gifts that impress'], ['personalized', 'Your name, your design'], ['under-299', 'Thoughtful, pocket-friendly']]
+const cats = ['mugs', 'beer-mugs', 'tote-bags']
+const occasions = ['christmas', 'birthday', 'couple', 'friendship', 'corporate', 'under-299']
+const recipients = ['for-mom', 'for-dad', 'for-brother', 'for-sister']
 
 export default function Home() {
   const { products } = useStoreData()
-  const [i, setI] = useState(0)
-  useEffect(() => { const t = setInterval(() => setI(x => (x + 1) % slides.length), 5500); return () => clearInterval(t) }, [])
-  const best = inCollection(products, 'best-sellers').slice(0, 12)
-  const beer = inCollection(products, 'beer-mugs').filter(p => !p.sold).slice(0, 8)
-  const tote = inCollection(products, 'tote-bags').filter(p => !p.sold).slice(0, 8)
-  const mosaic = inCollection(products, 'mugs').filter(p => !p.sold).slice(40, 52)
+  const featured = inCollection(products, 'best-sellers')
+  const custom = inCollection(products, 'personalized')
+  const circles = list => <div className="circles">{list.map(s => <Link key={s} to={'/collections/' + s}><img loading="lazy" width="300" height="300" src={thumb(coverOf(products, s), 300)} alt="" />{collections[s].title}</Link>)}</div>
   return (<>
-    <section className="hero">
-      {slides.map((s, n) => (
-        <div key={n} className={'slide' + (n === i ? ' on' : '')} style={{ background: s.bg }}>
-          <div className="wrap"><div className="inner">
-            <div><div className="stars">★★★★★ <span style={{ color: 'var(--text)', fontSize: 13 }}>4.9 (589)</span></div>
-              <h1>{s.t.map((l, k) => <div key={k}>{l}</div>)}</h1>
-              <Link className="btn" to={'/collections/' + s.to}>SHOP NOW</Link></div>
-            <div className="art"><img src={thumb(coverOf(products, s.to), 800)} alt="" /></div>
-          </div></div>
-        </div>))}
-      <div className="car-ctl" style={{ position: 'absolute', bottom: 14, width: '100%', margin: 0 }}>
-        <button onClick={() => setI((i + slides.length - 1) % slides.length)}>‹</button>
-        {slides.map((_, n) => <span key={n} onClick={() => setI(n)} style={{ cursor: 'pointer', width: n === i ? 26 : 8, height: 8, borderRadius: 9, background: n === i ? 'var(--text)' : '#0003' }} />)}
-        <button onClick={() => setI((i + 1) % slides.length)}>›</button>
+    <section className="hero"><div className="wrap"><div className="inner">
+      <div>
+        <h1>Their favourite mug. Their everyday tote. Your thoughtful gift.</h1>
+        <p>Coffee mugs, beer mugs and tote bags, ready-made or personalised.</p>
+        <div className="actions"><Link className="btn" to="/collections/best-sellers">Shop Featured</Link><Link className="btn outline" to="/collections/personalized">Personalise a Gift</Link></div>
       </div>
-    </section>
+      <div className="art"><img src={thumb(featured[0]?.img[0], 800)} alt={featured[0]?.t || ''} width="800" height="800" fetchpriority="high" /></div>
+    </div></div></section>
 
     <section className="section"><div className="wrap">
-      <div className="sec-head"><h2>Shop by Category</h2></div>
-      <Carousel className="cats">{cats.map(s => <Link key={s} className="cat" to={'/collections/' + s}><img loading="lazy" src={thumb(coverOf(products, s), 240)} alt="" />{collections[s].title}</Link>)}</Carousel>
+      <div className="sec-head"><h2>Shop by Category</h2><Link className="link-u" to="/collections/all">Shop all</Link></div>
+      <div className="cat-grid">{cats.map(s => <Link key={s} className="cat" to={'/collections/' + s}><img width="240" height="240" src={thumb(coverOf(products, s), 240)} alt="" />{collections[s].title}</Link>)}</div>
     </div></section>
 
     <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-      <div className="sec-head"><h2>Best Sellers</h2><Link className="link-u" to="/collections/best-sellers">View all products</Link></div>
-      <Carousel>{best.map(p => <ProductCard key={p.h} p={p} />)}</Carousel>
+      <div className="sec-head"><h2>Featured</h2><Link className="link-u" to="/collections/best-sellers">View all</Link></div>
+      <Carousel>{featured.map(p => <ProductCard key={p.h} p={p} />)}</Carousel>
     </div></section>
 
-    <section className="section" style={{ paddingTop: 0 }}><div className="wrap tiles">
-      {[['Special combo', 'Winter Sale', 'combos', 'var(--sand)'], ['Just arrived!', 'Stranger Things', 'personalized', 'var(--sage)'], ['Collection', 'Christmas Gifts', 'under-499', 'var(--sky)']].map(([a, b, s, bg], n) => (
-        <div className="tile" key={s} style={{ background: bg }}>
-          <img loading="lazy" src={thumb(inCollection(products, s).filter(p => !p.sold)[n * 3]?.img[0], 700)} alt="" />
-          <small>{a}</small><h3>{b}</h3><Link className="btn sm" to={'/collections/' + s}>Show more</Link>
-        </div>))}
+    {custom.length > 0 && <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
+      <div className="sec-head"><h2>Personalise a Gift</h2><Link className="link-u" to="/collections/personalized">View all</Link></div>
+      <p className="lead">Pick a product, add your text or design, then send your order on WhatsApp.</p>
+      <div className="grid">{custom.map(p => <ProductCard key={p.h} p={p} />)}</div>
+    </div></section>}
+
+    <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
+      <div className="sec-head"><h2>Shop by Occasion</h2></div>{circles(occasions)}
     </div></section>
 
     <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-      <div className="sec-head"><h2>Shop by Occasion</h2></div>
-      <div className="circles">{occ.map(([s, d]) => <Link key={s} to={'/collections/' + s}><img loading="lazy" src={thumb(coverOf(products, s), 300)} alt="" />{collections[s].title}<small>{d}</small></Link>)}</div>
+      <div className="sec-head"><h2>Shop by Recipient</h2></div>{circles(recipients)}
     </div></section>
 
     <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-      <div className="band"><h2>Gifts <em>delivered</em> to your<br />doorstep</h2>
-        <p style={{ marginTop: 14 }}>Same-day delivery in Jaipur · Pan-India shipping · Customised on WhatsApp</p>
-        <div className="row"><Link className="btn" to="/page/about">ABOUT US</Link><a className="btn outline" href={`https://wa.me/${STORE.whatsapp}`}>CUSTOM ORDER</a></div></div>
-    </div></section>
-
-    <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-      <div className="sec-head"><h2>Beer Mugs</h2><Link className="link-u" to="/collections/beer-mugs">View all products</Link></div>
-      <div className="grid">{beer.map(p => <ProductCard key={p.h} p={p} />)}</div>
-    </div></section>
-
-    <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-      <div className="photo-band"><div className="mosaic">{mosaic.map(p => <img key={p.h} loading="lazy" src={thumb(p.img[0], 300)} alt="" />)}</div>
-        <div className="content"><div>100%</div><h2>Customised Mugs</h2><Link className="btn" style={{ background: 'var(--accent)', borderColor: 'var(--accent)' }} to="/collections/personalized">View products</Link></div></div>
-    </div></section>
-
-    <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-      <div className="sec-head"><h2>Tote Bags</h2><Link className="link-u" to="/collections/tote-bags">View all products</Link></div>
-      <div className="grid">{tote.map(p => <ProductCard key={p.h} p={p} />)}</div>
-    </div></section>
-
-    <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-      <div className="sec-head"><h2>We promise!</h2></div>
-      <div className="promise">{[['Every day', 'Fresh designs'], ['Hand-checked', 'Quality prints'], ['Same day', 'Jaipur delivery']].map(([a, b]) => <div key={b}><small>{a}</small><h3>{b}</h3></div>)}</div>
+      <div className="band"><h2>Made in <em>Jaipur,</em> sent across India</h2>
+        <p style={{ marginTop: 14 }}>Pan-India orders ship in 4–7 business days. Damaged items are replaced when reported with photos within 48 hours.</p>
+        <div className="row"><Link className="btn" to="/page/about">About us</Link><Link className="btn outline" to="/page/refund">Refunds & replacements</Link></div></div>
     </div></section>
   </>)
 }
