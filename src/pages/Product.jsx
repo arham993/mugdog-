@@ -37,6 +37,11 @@ export default function Product() {
         </div>
       </div>
     </div>
+    <div className="sticky-buy">
+      <div className="sb-price"><b>{money(price)}</b>{vname !== 'Default Title' && <small>{vname}</small>}</div>
+      <button className="btn outline" disabled={p.sold} onClick={() => add(p.h, vname, qty)}>{p.sold ? 'Sold out' : 'Add to cart'}</button>
+      <button className="btn" disabled={p.sold} onClick={() => add(p.h, vname, qty)}>Buy now</button>
+    </div>
     <section className="section"><div className="sec-head"><h2>You may also like</h2></div><div className="grid">{related.map(r => <ProductCard key={r.h} p={r} />)}</div></section>
   </div>)
 }
