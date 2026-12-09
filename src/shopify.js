@@ -21,9 +21,6 @@ const PRODUCTS_QUERY = `query Products($first: Int!, $after: String) {
           id
           title
           availableForSale
-          image {
-            url
-          }
           price {
             amount
           }
@@ -47,7 +44,6 @@ function mapProduct(product) {
     price: Number(variant.price.amount),
     compare: variant.compareAtPrice ? Number(variant.compareAtPrice.amount) : null,
     available: variant.availableForSale,
-    img: variant.image?.url || '',
   }))
   const pricedVariants = variants.length ? variants : [{ price: 0, compare: null }]
   const prices = pricedVariants.map(variant => variant.price)

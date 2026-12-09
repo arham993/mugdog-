@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { useParams } from 'react-router-dom'
 import { STORE } from '../store.js'
 const pages = {
@@ -9,4 +9,4 @@ const pages = {
   privacy: ['Privacy Policy', 'We only use your details to process and deliver your orders.'],
   terms: ['Terms of Service', 'By placing an order you agree to our shipping and refund policies.'],
 }
-export default function Info() { const [t, b] = pages[useParams().slug] || pages.about; useEffect(() => { document.title = `${t} – ${STORE.name}`; window.scrollTo(0, 0) }, [t]); return <div className="wrap"><div className="prose"><h1>{t}</h1><p>{b}</p></div></div> }
+export default function Info() { const [t, b] = pages[useParams().slug] || pages.about; return <div className="wrap"><div className="prose"><h1>{t}</h1><p>{b}</p></div></div> }
