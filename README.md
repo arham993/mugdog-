@@ -8,8 +8,8 @@ React + Vite client-preview storefront modelled on the Shopify "Local" theme lay
 
 - GitHub Pages deploys automatically from `main` using `.github/workflows/deploy.yml`. Before the first deployment, set the repository Pages source to **GitHub Actions** in Settings → Pages.
 - The Pages preview uses the bundled catalog in `src/data/products.json`, so it needs no Shopify credentials or API access. It shows the exported product data and is intended for client review.
-- The published site will be at `https://arham993.github.io/mugdog-/`.
-- To load live product data during local development, set `VITE_SHOPIFY_STORE_DOMAIN` and `VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN` in `.env.local` (see `.env.example`). This is read-only Storefront API access; never use an Admin API token or app secret.
+- GitHub Pages is configured to publish at `https://mugdog.in/` using `public/CNAME`. Configure the domain's DNS to point to GitHub Pages in your DNS provider, and set the repository Pages source to **GitHub Actions**.
+- To load live product data during local development, set `VITE_SHOPIFY_STORE_DOMAIN` to the Shopify `.myshopify.com` domain and `VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN` in `.env.local` (see `.env.example`). The public website domain `mugdog.in` is configured with the hosting provider, not as the Shopify API domain. This is read-only Storefront API access; never use an Admin API token or app secret.
 - Products, descriptions, tags, images, availability, prices, and variants load from Shopify locally only when those settings are present. Without them, the app uses the bundled catalog.
 - Colours / fonts / radius: `src/theme.css` (`:root` tokens at the top).
 - Store name, phone, WhatsApp, announcement bar, collections: `src/store.js`.

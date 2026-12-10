@@ -8,7 +8,7 @@ import Info from './pages/Info.jsx'
 import { useStoreData } from './store-context.jsx'
 export default function App() {
   const { loading, error, retry } = useStoreData()
-  if (loading) return null
+  if (loading) return <div className="wrap empty" role="status">Loading Mugdog...</div>
   if (error) return <div className="wrap empty" role="alert">{error} <button className="btn" onClick={retry}>Try again</button></div>
   return (<>
     <Header />
