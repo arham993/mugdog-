@@ -5,6 +5,8 @@ import ProductCard from '../components/ProductCard.jsx'
 import { collections, inCollection, coverOf, thumb, STORE } from '../store.js'
 import heroDesktop from '../assets/hero-desktop.jpg'
 import heroMobile from '../assets/hero-mobile.jpg'
+import heroVideo from '../assets/Video_1440x550.mp4'
+import heroMobileVideo from '../assets/picasso-asset-1796986751699.mp4'
 import { useStoreData } from '../store-context.jsx'
 
 const slides = [
@@ -12,24 +14,55 @@ const slides = [
   { t: ['Christmas.', 'Gifted.', 'Personal.'], to: 'personalized', bg: 'var(--blush)' },
   { t: ['Beer.', 'Mugs.', 'Cheers.'], to: 'beer-mugs', bg: 'var(--sand)' },
 ]
-const cats = ['mugs', 'beer-mugs', 'tote-bags', 'combos', 'bar-set', 'couple', 'rakhi', 'fathers-day', 'mothers-day', 'eid', 'religious', 'personalized']
+const cats = ['mugs', 'beer-mugs', 'tote-bags', 'combos', 'bar-set', 'couple', 'rakhi', 'fathers-day', 'mothers-day', 'eid', 'religious', 'personalized', 'christmas']
 const occ = [['birthday', 'Cake, candles & a perfect mug'], ['couple', 'Matching sets for two'], ['friendship', 'For the one who gets you'], ['corporate', 'Gifts that impress'], ['personalized', 'Your name, your design'], ['under-299', 'Thoughtful, pocket-friendly']]
 
 export default function Home() {
+  const [activeHero, setActiveHero] = useState(0)
+  const [heroMuted, setHeroMuted] = useState(true)
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 700px)').matches)
   const { products } = useStoreData()
-  const best = inCollection(products, 'best-sellers').slice(0, 12)
   const beer = inCollection(products, 'beer-mugs').filter(p => !p.sold).slice(0, 8)
   const tote = inCollection(products, 'tote-bags').filter(p => !p.sold).slice(0, 8)
   const mosaic = inCollection(products, 'mugs').filter(p => !p.sold).slice(40, 52)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 700px)')
+    const updateViewport = event => setIsMobile(event.matches)
+    mediaQuery.addEventListener('change', updateViewport)
+    return () => mediaQuery.removeEventListener('change', updateViewport)
+  }, [])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setActiveHero(index => (index + 1) % 2)
+    }, isMobile ? 8000 : 10000)
+    return () => window.clearTimeout(timer)
+  }, [activeHero, isMobile])
+
+  const showHero = index => setActiveHero((index + 2) % 2)
+
   return (<>
     <section className="hero-banner">
-      <h1 className="sr-only">Mugdog Christmas Sale – custom mugs, beer mugs and tote bags</h1>
-      <Link to="/collections/under-499" aria-label="Shop the Christmas Sale">
-        <picture>
-          <source media="(max-width: 700px)" srcSet={heroMobile} width="900" height="1200" />
-          <img src={heroDesktop} alt="Christmas Sale – up to 40% off" width="1600" height="900" fetchpriority="high" />
-        </picture>
-      </Link>
+      <h1 className="sr-only">Shop custom mugs, beer mugs and tote bags from Mugdog</h1>
+      <div className="hero-carousel">
+        <Link to={activeHero === 0 ? '/collections/christmas' : '/collections/under-499'} aria-label={activeHero === 0 ? 'Shop the Christmas collection' : 'Shop gifts under ₹499'}>
+          {activeHero === 0
+            ? <video key={isMobile ? heroMobileVideo : heroVideo} className="hero-media" src={isMobile ? heroMobileVideo : heroVideo} width={isMobile ? '900' : '1440'} height={isMobile ? '1200' : '550'} autoPlay muted={heroMuted} loop playsInline preload="auto" aria-label="Mugdog promotional video" />
+            : <picture>
+                <source media="(max-width: 700px)" srcSet={heroMobile} width="900" height="1200" />
+                <img className="hero-media" src={heroDesktop} alt="Shop Mugdog gifts" width="1440" height="550" fetchPriority="high" />
+              </picture>}
+        </Link>
+        <div className="hero-carousel-controls" aria-label="Hero banner controls">
+          {activeHero === 0 && <button type="button" aria-label={heroMuted ? 'Turn video sound on' : 'Mute video'} onClick={() => setHeroMuted(muted => !muted)}>{heroMuted ? '🔇' : '🔊'}</button>}
+          <button type="button" aria-label="Show previous banner" onClick={() => showHero(activeHero - 1)}>‹</button>
+          <div className="hero-carousel-dots">
+            {[0, 1].map(index => <button key={index} type="button" aria-label={`Show banner ${index + 1}`} aria-current={activeHero === index ? 'true' : undefined} onClick={() => showHero(index)} />)}
+          </div>
+          <button type="button" aria-label="Show next banner" onClick={() => showHero(activeHero + 1)}>›</button>
+        </div>
+      </div>
     </section>
 
     <section className="section"><div className="wrap">
@@ -38,12 +71,12 @@ export default function Home() {
     </div></section>
 
     <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-      <div className="sec-head"><h2>Best Sellers</h2><Link className="link-u" to="/collections/best-sellers">View all products</Link></div>
-      <Carousel>{best.map(p => <ProductCard key={p.h} p={p} />)}</Carousel>
+      <div className="sec-head"><h2>Beer Mugs</h2><Link className="link-u" to="/collections/beer-mugs">View all products</Link></div>
+      <div className="grid">{beer.map(p => <ProductCard key={p.h} p={p} />)}</div>
     </div></section>
 
     <section className="section" style={{ paddingTop: 0 }}><div className="wrap tiles">
-      {[['Special combo', 'Winter Sale', 'combos', 'var(--sand)'], ['Just arrived!', 'Stranger Things', 'personalized', 'var(--sage)'], ['Collection', 'Christmas Gifts', 'under-499', 'var(--sky)']].map(([a, b, s, bg], n) => (
+      {[['Special combo', 'Winter Sale', 'combos', 'var(--sand)'], ['Collection', 'Christmas Gifts', 'christmas', 'var(--sky)']].map(([a, b, s, bg], n) => (
         <div className="tile" key={s} style={{ background: bg }}>
           <img loading="lazy" src={thumb(inCollection(products, s).filter(p => !p.sold)[n * 3]?.img[0], 700)} alt="" />
           <small>{a}</small><h3>{b}</h3><Link className="btn sm" to={'/collections/' + s}>Show more</Link>
@@ -59,11 +92,6 @@ export default function Home() {
       <div className="band"><h2>Gifts <em>delivered</em> to your<br />doorstep</h2>
         <p style={{ marginTop: 14 }}>Same-day delivery in Jaipur · Pan-India shipping · Customised on WhatsApp</p>
         <div className="row"><Link className="btn" to="/page/about">ABOUT US</Link><a className="btn outline" href={`https://wa.me/${STORE.whatsapp}`}>CUSTOM ORDER</a></div></div>
-    </div></section>
-
-    <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-      <div className="sec-head"><h2>Beer Mugs</h2><Link className="link-u" to="/collections/beer-mugs">View all products</Link></div>
-      <div className="grid">{beer.map(p => <ProductCard key={p.h} p={p} />)}</div>
     </div></section>
 
     <section className="section" style={{ paddingTop: 0 }}><div className="wrap">

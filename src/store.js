@@ -27,6 +27,7 @@ export const collections = {
   'corporate':    { title: 'Corporate', test: p => has(p, 'corporate') },
   'under-299':    { title: 'Gifts Under ₹299', test: p => p.price <= 299 },
   'under-499':    { title: 'Gifts Under ₹499', test: p => p.price <= 499 },
+  'christmas':    { title: 'Christmas', test: p => has(p, 'christmas') },
 }
 export const inCollection = (products, slug) => products.filter((collections[slug] || collections.all).test)
 export const coverOf = (products, slug) => (inCollection(products, slug).find(p => !p.sold) || inCollection(products, slug)[0])?.img[0]
