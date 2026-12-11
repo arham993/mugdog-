@@ -89,6 +89,11 @@ export default function Home() {
     </div></section>
 
     <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
+      <div className="sec-head"><h2>Tote Bags</h2><Link className="link-u" to="/collections/tote-bags">View all products</Link></div>
+      <div className="grid">{tote.map(p => <ProductCard key={p.h} p={p} />)}</div>
+    </div></section>
+
+    <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
       <div className="band"><h2>Gifts <em>delivered</em> to your<br />doorstep</h2>
         <p style={{ marginTop: 14 }}>Same-day delivery in Jaipur · Pan-India shipping · Customised on WhatsApp</p>
         <div className="row"><Link className="btn" to="/page/about">ABOUT US</Link><a className="btn outline" href={`https://wa.me/${STORE.whatsapp}`}>CUSTOM ORDER</a></div></div>
@@ -97,11 +102,6 @@ export default function Home() {
     <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
       <div className="photo-band"><div className="mosaic">{mosaic.map(p => <img key={p.h} loading="lazy" src={thumb(p.img[0], 300)} alt="" />)}</div>
         <div className="content"><div>100%</div><h2>Customised Mugs</h2><Link className="btn" style={{ background: 'var(--accent)', borderColor: 'var(--accent)' }} to="/collections/personalized">View products</Link></div></div>
-    </div></section>
-
-    <section className="section" style={{ paddingTop: 0 }}><div className="wrap">
-      <div className="sec-head"><h2>Tote Bags</h2><Link className="link-u" to="/collections/tote-bags">View all products</Link></div>
-      <div className="grid">{tote.map(p => <ProductCard key={p.h} p={p} />)}</div>
     </div></section>
 
     <section className="section" style={{ paddingTop: 0 }}><div className="wrap">

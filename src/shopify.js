@@ -1,5 +1,32 @@
 const API_VERSION = '2026-10'
 const PAGE_SIZE = 25
+const CART_CREATE_MUTATION = `mutation CreateCart($input: CartInput!) {
+  cartCreate(input: $input) {
+    cart {
+      checkoutUrl
+    }
+    userErrors {
+      message
+    }
+  }
+}`
+
+function getStorefrontConfig() {
+  const domain = import.meta.env.VITE_SHOPIFY_STORE_DOMAIN?.trim()
+  const token = import.meta.env.VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN?.trim()
+
+  if (!domain || !token) {
+    throw new Error('Shopify checkout is not configured. Set the store domain and public Storefront API token.')
+  }
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9-]*\.myshopify\.com$/.test(domain)) {
+    throw new Error('The Shopify store domain must use the format your-store.myshopify.com.')
+  }
+
+  return {
+    endpoint: `https://${domain}/api/${API_VERSION}/graphql.json`,
+    token,
+  }
+}
 
 const PRODUCTS_QUERY = `query Products($first: Int!, $after: String) {
   products(first: $first, after: $after) {
@@ -67,17 +94,7 @@ function mapProduct(product) {
 }
 
 export async function fetchShopifyProducts() {
-  const domain = import.meta.env.VITE_SHOPIFY_STORE_DOMAIN?.trim()
-  const token = import.meta.env.VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN?.trim()
-
-  if (!domain || !token) {
-    throw new Error('Shopify is not configured. Set the store domain and public Storefront API token in .env.local.')
-  }
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9-]*\.myshopify\.com$/.test(domain)) {
-    throw new Error('The Shopify store domain must use the format your-store.myshopify.com.')
-  }
-
-  const endpoint = `https://${domain}/api/${API_VERSION}/graphql.json`
+  const { endpoint, token } = getStorefrontConfig()
   const allProducts = []
   let after = null
 
@@ -108,4 +125,57 @@ export async function fetchShopifyProducts() {
   } while (after)
 
   return allProducts
+}
+
+export async function createShopifyCheckout(lines) {
+  if (!lines.length) {
+    throw new Error('Your cart is empty.')
+  }
+  if (lines.some(line => !line.variantId)) {
+    throw new Error('Shopify product variants are unavailable. Configure the Shopify Storefront API and reload the store.')
+  }
+
+  const { endpoint, token } = getStorefrontConfig()
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Shopify-Storefront-Access-Token': token,
+    },
+    body: JSON.stringify({
+      query: CART_CREATE_MUTATION,
+      variables: {
+        input: {
+          lines: lines.map(line => ({
+            merchandiseId: line.variantId,
+            quantity: line.qty,
+          })),
+        },
+      },
+    }),
+  })
+
+  if (!response.ok) {
+    throw new Error(`Shopify checkout request failed (${response.status}). Please try again.`)
+  }
+
+  const result = await response.json()
+  if (result.errors?.length) {
+    throw new Error(`Shopify could not start checkout: ${result.errors.map(error => error.message).join('; ')}`)
+  }
+
+  const { cart, userErrors } = result.data?.cartCreate || {}
+  if (userErrors?.length) {
+    throw new Error(`Shopify could not start checkout: ${userErrors.map(error => error.message).join('; ')}`)
+  }
+  if (!cart?.checkoutUrl) {
+    throw new Error('Shopify did not return a checkout link. Please try again.')
+  }
+
+  const checkoutUrl = new URL(cart.checkoutUrl)
+  if (checkoutUrl.protocol !== 'https:') {
+    throw new Error('Shopify returned an invalid checkout link.')
+  }
+
+  return checkoutUrl.href
 }

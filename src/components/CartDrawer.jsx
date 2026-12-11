@@ -1,11 +1,27 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../cart.jsx'
-import { money, thumb, STORE } from '../store.js'
+import { createShopifyCheckout } from '../shopify.js'
+import { money, thumb } from '../store.js'
 export default function CartDrawer() {
   const { open, setOpen, lines, total, setQty } = useCart()
+  const [checkingOut, setCheckingOut] = useState(false)
+  const [checkoutError, setCheckoutError] = useState('')
   if (!open) return null
-  const msg = encodeURIComponent('Hi Mugdog! I want to order:\n' + lines.map(l => `• ${l.p.t}${l.variant !== 'Default Title' ? ' (' + l.variant + ')' : ''} × ${l.qty}`).join('\n') + `\nTotal: ${money(total)}`)
+  const checkout = async () => {
+    setCheckingOut(true)
+    setCheckoutError('')
+    try {
+      const checkoutUrl = await createShopifyCheckout(lines.map(line => ({
+        variantId: line.p.v.find(variant => variant.name === line.variant)?.id,
+        qty: line.qty,
+      })))
+      window.location.assign(checkoutUrl)
+    } catch (reason) {
+      setCheckoutError(reason instanceof Error ? reason.message : 'Unable to start Shopify checkout.')
+      setCheckingOut(false)
+    }
+  }
   return (<>
     <div className="scrim" onClick={() => setOpen(false)} />
     <aside className="drawer" aria-label="Cart">
@@ -23,8 +39,9 @@ export default function CartDrawer() {
       </div>
       {lines.length > 0 && <footer>
         <div className="tot"><span>Subtotal</span><b style={{fontWeight:500}}>{money(total)}</b></div>
-        <a className="btn block" href={`https://wa.me/${STORE.whatsapp}?text=${msg}`} target="_blank" rel="noreferrer">Checkout on WhatsApp</a>
-        <small style={{color:'var(--muted)',textAlign:'center'}}>Demo checkout — connect your payment gateway or Shopify checkout here.</small>
+        <button className="btn block" onClick={checkout} disabled={checkingOut}>{checkingOut ? 'Opening checkout...' : 'Checkout'}</button>
+        {checkoutError && <p role="alert" style={{color:'var(--sale)',textAlign:'center'}}>{checkoutError}</p>}
+        <small style={{color:'var(--muted)',textAlign:'center'}}>Secure checkout powered by Shopify.</small>
       </footer>}
     </aside></>)
 }
